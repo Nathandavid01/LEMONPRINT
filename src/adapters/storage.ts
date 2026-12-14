@@ -1,6 +1,24 @@
 import { createSession } from "../domain/session"
 import type { OperatorSession } from "../domain/types"
 
+/**
+ * The browser store, or a memory stand-in when the browser refuses one (private modes,
+ * embedded previews). The station still runs; the session just does not survive a reload.
+ */
+export function browserStore(): Pick<Storage, "getItem" | "setItem"> {
+  try {
+    const store = window.localStorage
+    store.getItem(STORAGE_KEY)
+    return store
+  } catch {
+    const memory = new Map<string, string>()
+    return {
+      getItem: (key) => memory.get(key) ?? null,
+      setItem: (key, value) => void memory.set(key, value),
+    }
+  }
+}
+
 export const STORAGE_KEY = "lemon-print-station-v1"
 
 const PHASES = new Set(["setup", "venue", "event"])

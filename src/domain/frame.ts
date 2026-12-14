@@ -73,8 +73,47 @@ export function cropFrame(crop: Crop): {
   }
 }
 
+const CONTRAST = 1.12
+const BRIGHTNESS_STEP = 0.14
+
+function brightnessAmount(brightness: number): number {
+  return 1 + clamp(brightness, -5, 5) * BRIGHTNESS_STEP
+}
+
 export function brightnessFilter(brightness: number): string {
-  const stopped = clamp(brightness, -5, 5)
-  const amount = 1 + stopped * 0.14
-  return `grayscale(1) contrast(1.12) brightness(${amount.toFixed(3)})`
+  return `grayscale(1) contrast(${CONTRAST}) brightness(${brightnessAmount(brightness).toFixed(3)})`
+}
+
+/**
+ * The same tone as `brightnessFilter`, for one pixel, 0–255 in and out.
+ * The station printer draws on a canvas, and canvas filters are not reliable on iPad Safari.
+ */
+export function toneLevel(r: number, g: number, b: number, brightness: number): number {
+  const gray = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
+  const contrasted = clamp((gray - 0.5) * CONTRAST + 0.5, 0, 1)
+  return Math.round(clamp(contrasted * brightnessAmount(brightness), 0, 1) * 255)
+}
+
+/**
+ * The part of the photo that lands in the box, in photo pixels.
+ * The photo first covers the box without stretching, then the crop window cuts inside that.
+ * The preview gets the same result from `object-fit: cover` plus `cropFrame`.
+ */
+export function coverSource(
+  photo: { width: number; height: number },
+  box: { width: number; height: number },
+  crop: Crop,
+): { sx: number; sy: number; sw: number; sh: number } {
+  const photoAspect = photo.width / photo.height
+  const boxAspect = box.width / box.height
+  const coverW = photoAspect > boxAspect ? photo.height * boxAspect : photo.width
+  const coverH = photoAspect > boxAspect ? photo.height : photo.width / boxAspect
+  const coverX = (photo.width - coverW) / 2
+  const coverY = (photo.height - coverH) / 2
+  return {
+    sx: coverX + crop.x * coverW,
+    sy: coverY + crop.y * coverH,
+    sw: crop.width * coverW,
+    sh: crop.height * coverH,
+  }
 }

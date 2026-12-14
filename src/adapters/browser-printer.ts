@@ -38,7 +38,7 @@ function sheetHtml(payload: PrintPayload): string {
   .sheet:last-child { break-after: auto; page-break-after: auto; }
   .design { position: absolute; inset: 0; width: 100%; height: 100%; }
   .photo { position: absolute; overflow: hidden; }
-  .photo img { position: absolute; max-width: none; }
+  .photo img { position: absolute; max-width: none; object-fit: cover; }
 </style>
 </head>
 <body>${sheets}</body>

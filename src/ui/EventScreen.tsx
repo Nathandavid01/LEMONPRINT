@@ -6,6 +6,7 @@ import {
   changeBrightness,
   changeZoom,
   createShot,
+  discardShot,
   PrintBlocked,
   returnToSetup,
   selectShot,
@@ -50,9 +51,10 @@ export function EventScreen({ station, t }: { station: StationApi; t: Copy }) {
 
   function onPrint() {
     try {
-      const result = dispatchPrint(session, Date.now())
+      const result = dispatchPrint(session, Date.now(), station.printer)
       const label = result.job.reprint ? t.reprintSent : `${t.printed} · ${result.job.copies}`
       commit(result.session, label)
+      result.sent.catch((error: unknown) => station.setNotice(`${t.printFailed} ${error instanceof Error ? error.message : String(error)}`))
     } catch (error) {
       station.setNotice(error instanceof PrintBlocked ? t.chooseFirst : String(error))
     }
@@ -81,6 +83,8 @@ export function EventScreen({ station, t }: { station: StationApi; t: Copy }) {
         </div>
         {session.shots.length === 0 && <p className="help">{t.noShots}</p>}
 
+        {station.link.camera && <p className="help" data-testid="canon-live">{t.canonLive}</p>}
+
         <label className="tap file-tap">
           {t.takePhoto}
           <input className="hidden-file" type="file" accept="image/*" capture="environment" data-testid="camera-file" onChange={(event) => void onPhoto(event.target.files?.[0])} />
@@ -103,9 +107,14 @@ export function EventScreen({ station, t }: { station: StationApi; t: Copy }) {
             </div>
             <p className="help">{t.oneEach}</p>
           </div>
-          <button type="button" className="tap primary" data-testid="print" disabled={!shot} onClick={onPrint}>
-            {t.print}
-          </button>
+          <div className="row decide">
+            <button type="button" className="tap retake" data-testid="retake" disabled={!shot} onClick={() => shot && update((current) => discardShot(current, shot.id))}>
+              {t.retake}
+            </button>
+            <button type="button" className="tap primary" data-testid="print" disabled={!shot} onClick={onPrint}>
+              {t.print}
+            </button>
+          </div>
           {notice && <p className="notice" data-testid="notice">{notice}</p>}
           <p className="tally" data-testid="tally">
             {summary.billableUnits} {t.units} · {summary.reprintCopies} {t.reprints} · {summary.testSheets} {t.tests}

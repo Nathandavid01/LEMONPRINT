@@ -264,6 +264,20 @@ export function addShot(session: OperatorSession, shot: Shot): OperatorSession {
   return { ...session, shots, selectedShotId: next.id, copies: 1 }
 }
 
+/**
+ * Retake: the operator turns a photo down. It leaves the strip and the newest one left is selected.
+ * Allowed in event mode. Jobs already printed from it stay on the counter.
+ */
+export function discardShot(session: OperatorSession, shotId: string): OperatorSession {
+  if (!session.shots.some((shot) => shot.id === shotId)) {
+    throw new PrintBlocked("That photo is not on the strip.")
+  }
+  const shots = session.shots.filter((shot) => shot.id !== shotId)
+  const selectedShotId =
+    session.selectedShotId === shotId ? (shots[0]?.id ?? null) : session.selectedShotId
+  return { ...session, shots, selectedShotId, copies: 1 }
+}
+
 export function selectShot(session: OperatorSession, shotId: string): OperatorSession {
   if (!session.shots.some((shot) => shot.id === shotId)) {
     throw new PrintBlocked("That photo is not on the strip.")

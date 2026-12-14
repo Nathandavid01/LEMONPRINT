@@ -2,9 +2,10 @@ import type { Crop, PageSize, PrintMode, RectMm } from "../domain/types"
 
 /**
  * What a printer adapter receives. The domain decides the job; the adapter only draws it.
- * Browser printing is the stand-in on this computer.
- * The station build swaps in AirPrint on iPhone/iPad or Mopria on Android,
- * aimed at the HP Smart Tank 5100 on the suitcase router. Same payload.
+ * Two adapters fill it:
+ * - `station-printer.ts` when the iPad is on the Pi station: the sheet goes straight to the
+ *   HP Smart Tank 5100 through CUPS, with no dialog.
+ * - `browser-printer.ts` everywhere else: the browser print dialog, AirPrint on iPad.
  */
 export type PrintPayload = {
   jobId: string
@@ -21,5 +22,6 @@ export type PrintPayload = {
 export interface StationPrinter {
   id: string
   label: string
-  print(payload: PrintPayload): void
+  /** Resolves once the job reaches the printer queue. Rejects with a reason the operator can read. */
+  print(payload: PrintPayload): void | Promise<void>
 }

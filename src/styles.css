@@ -164,7 +164,7 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 }
 
 .photo-box.draggable { cursor: grab; touch-action: none; }
-.photo-box img.shot-img { position: absolute; max-width: none; }
+.photo-box img.shot-img { position: absolute; max-width: none; object-fit: cover; }
 
 .hole {
   position: absolute;
@@ -219,6 +219,10 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
   font-weight: 400;
   letter-spacing: 0.04em;
 }
+
+.decide { align-items: stretch; }
+.decide .tap.primary { flex: 2; }
+.tap.retake { min-height: 72px; font-size: 1.1rem; }
 
 .tap[aria-pressed="true"] {
   background: var(--ink);

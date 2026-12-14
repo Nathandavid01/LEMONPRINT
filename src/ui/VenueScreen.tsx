@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import {
   checksReady,
   PrintBlocked,
@@ -16,6 +17,13 @@ export function VenueScreen({ station, t }: { station: StationApi; t: Copy }) {
   const checks = stationChecks(session)
   const ready = checksReady(checks)
   const paperLabel = session.mode === "photo-only" ? t.photoOnly : t.fullPage
+  const { link } = station
+
+  // On the Pi station, camera and printer mark themselves once they answer. Paper stays a person's check.
+  useEffect(() => {
+    if (link.camera) update((current) => (current.cameraReady ? current : setReady(current, "camera", true)))
+    if (link.printer) update((current) => (current.printerReady ? current : setReady(current, "printer", true)))
+  }, [link.camera, link.printer, update])
 
   function toggle(which: "camera" | "printer" | "paper") {
     update((current) => {
@@ -35,12 +43,12 @@ export function VenueScreen({ station, t }: { station: StationApi; t: Copy }) {
         <button type="button" className="check" data-testid="check-camera" aria-pressed={checks.camera} onClick={() => toggle("camera")}>
           <strong>{t.camera}</strong>
           <em>{checks.camera ? t.ready : t.notReady}</em>
-          <span>{t.cameraHelp}</span>
+          <span>{link.camera ? t.canonFound : t.cameraHelp}</span>
         </button>
         <button type="button" className="check" data-testid="check-printer" aria-pressed={checks.printer} onClick={() => toggle("printer")}>
           <strong>{t.printer}</strong>
           <em>{checks.printer ? t.ready : t.notReady}</em>
-          <span>{t.printerHelp}</span>
+          <span>{link.printer ? t.printerFound : t.printerHelp}</span>
         </button>
         <button type="button" className="check" data-testid="check-paper" aria-pressed={checks.paperMode} onClick={() => toggle("paper")}>
           <strong>{t.paper}</strong>

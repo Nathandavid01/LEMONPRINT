@@ -69,6 +69,12 @@ const es = {
   oneEach: "Una copia por persona en la foto.",
   offsetAt: "Desfase",
   pngOnly: "Exporta el diseño en blanco como PNG.",
+  retake: "Repetir",
+  printFailed: "No se pudo imprimir:",
+  canonLive: "Canon conectada. Cada foto llega sola al marco.",
+  canonFound: "La estación ve la Canon.",
+  printerFound: "La estación ve la impresora.",
+  stationNote: "Imprime directo en la impresora de la maleta, sin ventana.",
 }
 
 const en: { [K in keyof typeof es]: string } = {
@@ -142,6 +148,12 @@ const en: { [K in keyof typeof es]: string } = {
   oneEach: "One copy per person in the photo.",
   offsetAt: "Offset",
   pngOnly: "Export the blank design as a PNG.",
+  retake: "Retake",
+  printFailed: "Could not print:",
+  canonLive: "Canon linked. Each photo lands in the frame on its own.",
+  canonFound: "The station sees the Canon.",
+  printerFound: "The station sees the printer.",
+  stationNote: "Prints straight to the suitcase printer, no dialog.",
 }
 
 export type Copy = typeof es

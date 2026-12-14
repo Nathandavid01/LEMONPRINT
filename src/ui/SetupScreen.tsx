@@ -85,8 +85,9 @@ export function SetupScreen({ station, t }: { station: StationApi; t: Copy }) {
 
   function onTestPrint() {
     try {
-      const result = dispatchPrint(session, Date.now())
+      const result = dispatchPrint(session, Date.now(), station.printer)
       commit(result.session, `${t.printed} · ${result.job.copies}`)
+      result.sent.catch((error: unknown) => station.setNotice(`${t.printFailed} ${error instanceof Error ? error.message : String(error)}`))
     } catch (error) {
       station.setNotice(error instanceof PrintBlocked ? t.chooseFirst : String(error))
     }
@@ -238,7 +239,7 @@ export function SetupScreen({ station, t }: { station: StationApi; t: Copy }) {
           {t.testPrint}
         </button>
         <p className="help">{t.testPrintHelp}</p>
-        <p className="help">{t.browserNote}</p>
+        <p className="help">{station.link.station ? t.stationNote : t.browserNote}</p>
         {notice && <p className="notice" data-testid="notice">{notice}</p>}
 
         <button type="button" className="tap" data-testid="export" onClick={() => downloadList(session.template.name, exportList(session))}>

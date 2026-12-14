@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest"
 import { exportList, summarize } from "./counter"
-import { brightnessFilter, cropFrame, fitPhotoBox, placementOf } from "./frame"
+import { brightnessFilter, coverSource, cropFrame, fitPhotoBox, placementOf, toneLevel } from "./frame"
 import {
   addShot,
   changeBrightness,
   changeZoom,
   createSession,
   createShot,
+  discardShot,
   EventModeLocked,
   goToVenue,
   newEvent,
@@ -274,5 +275,62 @@ describe("station checks and event-mode lock", () => {
     expect(next.jobs).toEqual([])
     expect(next.shots).toEqual([])
     expect(next.phase).toBe("setup")
+  })
+})
+
+describe("approve or retake", () => {
+  it("drops a turned-down photo and selects the newest one left", () => {
+    let session = startEvent(readyVenue())
+    session = addShot(session, shot("b", 2))
+    session = addShot(session, shot("c", 3))
+    session = discardShot(session, "c")
+    expect(session.shots.map((item) => item.id)).toEqual(["b", "a"])
+    expect(session.selectedShotId).toBe("b")
+  })
+
+  it("keeps the selection when another photo is turned down", () => {
+    let session = withShots(["a", "b"])
+    session = selectShot(session, "b")
+    session = discardShot(session, "a")
+    expect(session.selectedShotId).toBe("b")
+  })
+
+  it("leaves nothing selected after the last photo is turned down", () => {
+    const session = discardShot(withShots(["a"]), "a")
+    expect(session.shots).toEqual([])
+    expect(session.selectedShotId).toBeNull()
+  })
+
+  it("keeps printed copies on the counter after a retake", () => {
+    let session = startEvent(readyVenue())
+    session = printSelected(session, 1).session
+    session = discardShot(session, "a")
+    expect(summarize(session.jobs).billableUnits).toBe(1)
+  })
+
+  it("refuses a photo that is not on the strip", () => {
+    expect(() => discardShot(withShots(["a"]), "z")).toThrow(PrintBlocked)
+  })
+})
+
+describe("station print sheet", () => {
+  it("covers a wide box from a tall photo without stretching", () => {
+    const source = coverSource({ width: 4000, height: 6000 }, { width: 200, height: 100 }, { x: 0, y: 0, width: 1, height: 1 })
+    expect(source.sw / source.sh).toBeCloseTo(2)
+    expect(source.sw).toBe(4000)
+    expect(source.sy).toBe(2000)
+  })
+
+  it("cuts the crop window inside the covered area", () => {
+    const source = coverSource({ width: 6000, height: 4000 }, { width: 150, height: 100 }, { x: 0.25, y: 0.25, width: 0.5, height: 0.5 })
+    expect(source).toEqual({ sx: 1500, sy: 1000, sw: 3000, sh: 2000 })
+  })
+
+  it("matches the preview filter at the ends of the scale", () => {
+    expect(toneLevel(0, 0, 0, 0)).toBe(0)
+    expect(toneLevel(255, 255, 255, 0)).toBe(255)
+    expect(toneLevel(128, 128, 128, 0)).toBe(128)
+    expect(toneLevel(128, 128, 128, 5)).toBeGreaterThan(toneLevel(128, 128, 128, 0))
+    expect(toneLevel(128, 128, 128, -5)).toBeLessThan(toneLevel(128, 128, 128, 0))
   })
 })

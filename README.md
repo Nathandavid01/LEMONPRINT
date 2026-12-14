@@ -26,3 +26,7 @@ The dev server is http://localhost:5175. Harbor Yard uses 5173 and Nate Studio u
 Spanish is the default. English is on the setup screen and locks with the rest of the settings.
 
 On this computer, Print opens the browser's print dialog. That adapter is the stand-in for AirPrint on the iPhone. The HP Smart Tank 5100 is not attached here.
+
+## The station (Raspberry Pi)
+
+In the field, a Raspberry Pi in the camera box holds the Canon on USB, serves this app at `http://lemon.local`, and prints straight to the HP. The iPad is only the screen. Each Canon shot lands in the frame by itself. The operator taps **Imprimir** to approve or **Repetir** to turn it down. Setup and parts are in [`station/README.md`](station/README.md).

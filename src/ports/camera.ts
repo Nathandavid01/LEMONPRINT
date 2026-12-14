@@ -3,9 +3,9 @@ import type { CameraKind, Shot } from "../domain/types"
 /**
  * Where a photo comes from.
  * The phone path is live: the event screen turns a file or a camera roll pick into a Shot.
- * Canon CCAPI (Wi-Fi, EOS R100, needs Canon's developer program) and USB are the other
- * kinds. Either one should call addShot and leave the strip, the taps, and the print path alone.
- * The T6 is not a CCAPI camera.
+ * The Canon path is live on the Pi station: gphoto2 holds the camera on USB, and
+ * `adapters/station-link.ts` turns each new file into a "canon-usb" shot for addShot.
+ * That works for the T6, which Canon CCAPI does not cover. CCAPI stays unbuilt.
  */
 export type CameraSource = {
   id: string
